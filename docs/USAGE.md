@@ -1,6 +1,6 @@
 # How to use NatuPy
 
-[日本語](USAGE.ja.md) · [Back to the README](../README.md)
+[日本語](USAGE.ja.md) · [Back to the README](../README.en.md)
 
 1. [First run](#1-first-run)
 2. [Overview](#2-overview)

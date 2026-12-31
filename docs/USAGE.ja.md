@@ -1,6 +1,6 @@
 # 使い方
 
-[English](USAGE.md) · [READMEに戻る](../README.ja.md)
+[English](USAGE.md) · [READMEに戻る](../README.md)
 
 1. [まず動かす](#1-まず動かす)
 2. [全体の流れ](#2-全体の流れ)
