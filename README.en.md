@@ -4,6 +4,14 @@
 
 NatuPy predicts breast surface motion for adult 3D avatars from the motion of the thorax. Each Python model returns 3D displacements at 19 points on one side. Compare nine volumes and four support conditions in a browser or in Unreal Engine.
 
+## 15-second demos
+
+| [Updated · Three textiles](UE5/NatuPy-Textiles-15s.mp4) | [Original · Three motions](UE5/NatuPy-UE5-15s.mp4) |
+|:---:|:---:|
+| <a href="UE5/NatuPy-Textiles-15s.mp4"><img src="UE5/NatuPy-Textiles-cover.jpg" alt="Updated · Three textiles" width="220"></a> | <a href="UE5/NatuPy-UE5-15s.mp4"><img src="UE5/NatuPy-UE5-cover.jpg" alt="Original · Three motions" width="220"></a> |
+
+MP4 · 1080 × 1920 · 30 fps · [Image gallery](UE5/GALLERY.md)
+
 ![UE5 running preview with a fabric-covered chest and left and right N3 readings](UE5/Studio.png)
 
 | Goal | Start here | Requirements |
@@ -119,6 +127,25 @@ Smooth captured motion first: the input contains second derivatives.
 ### Sizes
 
 One breast, in mL: 100, 200, 300, 400, 534.21, 635.07, 743.54, 859.93, **984.55 (largest)**. Other values raise an error.
+
+As a rough guide, the table below maps each single-breast volume to its FEM tissue mass (at 0.935 g/mL) and
+approximate JP/EU single-letter cup sizes (where E ≈ US DD and F ≈ US DDD), based on standard single-breast
+cup-volume tables (~240 mL for 70A/32A up to ~1,000 mL for 70H/32H). Cup letters shift by about one letter per
+band size (band 75 / US 34 is roughly one letter smaller) and vary by brand and shape, so use them for
+orientation only — the model itself knows nothing but the volume. Every size runs in all four conditions
+(`none`, `bra`, `sports`, `bikini`).
+
+| Volume of one breast (mL) | FEM mass (g) | ≈ Cup (band 70 / US 32) | ≈ Cup (band 65 / US 30) |
+|---|---|---|---|
+| 100 | 94 | ≤ A | AA–A |
+| 200 | 187 | A | A–B |
+| 300 | 281 | B | C |
+| 400 | 374 | C | D |
+| 534.21 | 499 | D–E | E–F |
+| 635.07 | 594 | E | F |
+| 743.54 | 695 | F | G |
+| 859.93 | 804 | G | H |
+| **984.55 (largest)** | 921 | H | I |
 
 ### Stronger sway
 
