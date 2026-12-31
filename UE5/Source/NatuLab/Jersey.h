@@ -142,7 +142,7 @@ public:
    FVector N=(P-Center);
    if(!Limb) N.Y=0;
    N.Normalize();
-   P+=Delta-N*FMath::Min(0.,(Delta|N)+.001);
+   P+=(Limb?1.:.12)*(Delta-N*FMath::Min(0.,(Delta|N)+.001));
    }
    if(Limb) Grid[j*Pitch+4*W]=Grid[j*Pitch];
   }

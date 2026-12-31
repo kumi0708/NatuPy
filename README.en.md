@@ -29,6 +29,12 @@ For UE5, open [NatuLab.uproject](UE5/NatuLab.uproject), press Play on the Entry 
 
 This example tracks N4 during walking (534.21 mL, sports bra). The vertical cursor tracks playback. Compare the timing and range of the two traces. The rendered garment approximates the surface. Both the graph and CSV use model displacements before the cloth simulation.
 
+### Fabric and motion
+
+![Four UE5 previews, clockwise from top left: sports knit, printed swimwear, satin and rib knit](UE5/Textiles.jpg)
+
+Press C to compare support conditions at the same volume and motion. Both viewers use the same displacement data and apply fabric-specific lag and folds. The no-support condition is displayed with a rib-knit cover.
+
 ## Try the Python model
 
 Create a virtual environment at the repository root. Use the activation command for your shell.
@@ -164,7 +170,7 @@ Rows T, U, M, N and B run from top to bottom. Numbers increase from the midline 
 
 The [web clip generator](examples/viewer/bake.py) warms up each synthetic motion for three cycles at 60 Hz and saves the fourth as JSON. The [UE5 converter](UE5/convert.py) writes 114 rest coordinates followed by a timestamp, 114 displacements and three pose values per frame. All values are little-endian doubles. A clip with N frames occupies `8 × (114 + 118N)` bytes.
 
-The [UE5 renderer](UE5/Source/NatuLab/ChestView.h) blends displacements from 38 points by distance onto a 144 × 101 vertex surface. [Chaos Cloth](UE5/Source/NatuLab/Jersey.h) simulates self-collision on a 36 × 26 grid. Built-in clips play without Python. For a custom motion, save `UE5/Saved/input.csv` and press `M` until `input` appears. This mode needs `python.exe` on PATH. [render.py](UE5/render.py) overwrites `L.csv` and `R.csv` in `UE5/Saved/NatuPy/`.
+The [UE5 renderer](UE5/Source/NatuLab/ChestView.h) blends displacements from 38 points by distance onto a 224 × 89 vertex surface. [Chaos Cloth](UE5/Source/NatuLab/Jersey.h) simulates self-collision on a 56 × 22 grid. Built-in clips play without Python. For a custom motion, save `UE5/Saved/input.csv` and press `M` until `input` appears. This mode needs `python.exe` on PATH. [render.py](UE5/render.py) overwrites `L.csv` and `R.csv` in `UE5/Saved/NatuPy/`.
 
 ## Comparison with FEM
 

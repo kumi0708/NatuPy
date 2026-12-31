@@ -29,6 +29,12 @@ UE5 では [NatuLab.uproject](UE5/NatuLab.uproject) を開き、Entry マップ�
 
 この画面は歩行時の N4（534.21 mL、スポブラ）です。縦線は現在時刻です。左右でピークの時刻がずれているか、上下幅に差があるかを読み取れます。表示する布の形状は近似です。グラフと CSV は布を描画する前のモデル出力を使います。
 
+### 衣装と揺れ方
+
+![UE5での4条件。左上からスポーツニット、花柄水着、リブ地、サテン](UE5/Textiles.jpg)
+
+同じ体積と動作で C キーを押すと、サポート条件が変わります。Web 版と UE5 版は同じ変位データを使い、生地ごとに異なる遅れとしわを加えます。サポートなしの条件もリブ地で覆って表示します。
+
 ## Python で試す
 
 リポジトリ直下で仮想環境を作成します。OS に合う有効化コマンドを1つ選んでください。
@@ -164,7 +170,7 @@ flowchart LR
 
 [Web 用の生成処理](examples/viewer/bake.py) は合成した周期動作を60 Hz で3周慣らし、4周目を JSON に保存します。[UE5 変換処理](UE5/convert.py) は先頭に静止位置114個、続いて各フレームに時刻1個・変位114個・姿勢3個をリトルエンディアンの倍精度で書きます。N フレームのファイルサイズは `8 × (114 + 118N)` バイトです。
 
-[UE5 の描画処理](UE5/Source/NatuLab/ChestView.h) は38点の距離に応じて変位を補間し、144 × 101 頂点の表面を作ります。[Chaos Cloth](UE5/Source/NatuLab/Jersey.h) は36 × 26 点で自己衝突を計算します。標準クリップの再生は Python 不要です。独自の動作は `UE5/Saved/input.csv` を用意し、`M` で `input` を選択します。[render.py](UE5/render.py) が `UE5/Saved/NatuPy/` 内の `L.csv` と `R.csv` を上書きします。
+[UE5 の描画処理](UE5/Source/NatuLab/ChestView.h) は38点の距離に応じて変位を補間し、224 × 89 頂点の表面を作ります。[Chaos Cloth](UE5/Source/NatuLab/Jersey.h) は56 × 22 点で自己衝突を計算します。標準クリップの再生は Python 不要です。独自の動作は `UE5/Saved/input.csv` を用意し、`M` で `input` を選択します。[render.py](UE5/render.py) が `UE5/Saved/NatuPy/` 内の `L.csv` と `R.csv` を上書きします。
 
 ## FEM との比較
 

@@ -40,6 +40,7 @@ bool ALabHUD::LoadClip(const FString& Path)
  for(int32 i=Rest+Stride;i<Samples.Num();i+=Stride)
   if(Samples[i]<=Samples[i-Stride]) return false;
  Data=MoveTemp(Samples);
+ Chest->Bind(Data.GetData(),(Data.Num()-Rest)/Stride,(Support+3)%4,FCString::Atod(Sizes[SizeIndex]),Motion<3);
  return true;
 }
 
@@ -88,13 +89,36 @@ void ALabHUD::Controls()
 {
  FKey TestKey;
 #if !UE_BUILD_SHIPPING
+ if(FParse::Param(FCommandLine::Get(),TEXT("NatuLabReel")))
+ {
+  static int Tick=0;
+  constexpr int Warm=60,Length=150;
+  const int Shot=Tick/(Warm+Length), Local=Tick%(Warm+Length)-Warm;
+  if(Shot>=3){FPlatformMisc::RequestExit(false);return;}
+  if(Local==-Warm)
+  {
+   Confirmed=true;
+   Motion=Shot;
+   Support=Shot+1;
+   Calculate();
+   IFileManager::Get().MakeDirectory(*(FPaths::ProjectSavedDir()/TEXT("Reel")),true);
+  }
+  Angle=.49*FMath::Cos(UE_DOUBLE_PI*FMath::Max(0,Local)/Length)*(Shot==1?-1:1)-.16;
+  if(Local>=0)
+  {
+   const auto Path=FPaths::ProjectSavedDir()/FString::Printf(TEXT("Reel/Natu%04d.png"),Shot*Length+Local);
+   FScreenshotRequest::RequestScreenshot(FPaths::ConvertRelativePathToFull(Path),false,false);
+  }
+  ++Tick;
+  return;
+ }
  // Exercise the normal HUD controls and save rendered frames in a standalone test run.
  static const bool PreviewTest=FParse::Param(FCommandLine::Get(),TEXT("NatuLabPreviewTest"));
  if(PreviewTest && !Job.IsValid())
  {
   static int32 Step=0;
   static const FKey Sequence[]={EKeys::Enter,EKeys::SpaceBar,EKeys::P,EKeys::V,EKeys::C,
-   EKeys::M,EKeys::G,EKeys::G,EKeys::T,EKeys::SpaceBar,EKeys::M,EKeys::P,EKeys::Home};
+   EKeys::M,EKeys::G,EKeys::G,EKeys::T,EKeys::SpaceBar,EKeys::M,EKeys::P,EKeys::Home,EKeys::C,EKeys::C,EKeys::C};
   if(Step%20==0 && Step/20<UE_ARRAY_COUNT(Sequence)) TestKey=Sequence[Step/20];
   if(Step%20==15)
   {
@@ -148,11 +172,18 @@ void ALabHUD::Controls()
 void ALabHUD::DrawHUD()
 {
  Super::DrawHUD();
- Controls();
  if(!Chest){
   Chest=MakeShared<FChestView>();
   Chest->Init(GetWorld(),PlayerOwner);
  }
+ auto* Knit=Chest->Mesh->GetMaterial(0);
+ if(!Knit || Knit->IsCompiling())
+ {
+  DrawRect(FLinearColor(.006f,.009f,.015f),0,0,Canvas->SizeX,Canvas->SizeY);
+  DrawText(Knit?TEXT("Preparing textiles..."):TEXT("Missing M_Knit material"),FLinearColor::White,40,50);
+  return;
+ }
+ Controls();
  const bool ShowChest=Confirmed && !Graph && !Data.IsEmpty();
  Chest->Mesh->SetVisibility(ShowChest);
  const float Scale=FMath::Min(Canvas->SizeX/1000.f,Canvas->SizeY/600.f);
@@ -199,16 +230,15 @@ void ALabHUD::DrawHUD()
  Label(820,555,FString::Printf(TEXT("%s   %.2f / %.2f s"),Paused?TEXT("II"):TEXT(">"),TimeSec,Duration),Ink);
  const int Next=(Frame+1)%Count;
  const double Alpha=(TimeSec-Stamp(Frame))/((Next?Stamp(Next):Duration)-Stamp(Frame));
- double D[117];
- for(int i=0;i<117;++i)
-  D[i]=FMath::Lerp(Data[Rest+Frame*Stride+1+i],Data[Rest+Next*Stride+1+i],Alpha);
+ double D[117],Lag[114];
+ Chest->Motion.Sample(Data.GetData(),Count,Frame,Alpha,Motion<3,D,Lag);
  static const TCHAR* Names[]={TEXT("T1"),TEXT("T2"),TEXT("U1"),TEXT("U2"),TEXT("U3"),TEXT("U4"),TEXT("U5"),TEXT("M1"),TEXT("M2"),TEXT("M3"),TEXT("M4"),TEXT("M5"),TEXT("N1"),TEXT("N2"),TEXT("N3"),TEXT("N4"),TEXT("N5"),TEXT("B2"),TEXT("B3")};
  Label(36,345,TEXT("SELECTED POINT"),Muted,1.f);
  Label(36,370,Names[Point],Ink,2.2f);
  Label(178,384,Slow?TEXT("0.25x"):TEXT("1x"),Mint);
  if(ShowChest)
  {
-  Chest->Update(Data.GetData(),D,Paused?0.:GetWorld()->GetDeltaSeconds()*(Slow?.25:1.),Angle,Zoom,double(Canvas->SizeX)/Canvas->SizeY);
+  Chest->Update(D,Lag,Paused?0.:GetWorld()->GetDeltaSeconds()*(Slow?.25:1.),Angle,Zoom,double(Canvas->SizeX)/Canvas->SizeY);
   Label(36,425,FString::Printf(TEXT("Left       %+.2f mm"),1000*D[3*Point+1]),Mint);
   Label(36,455,FString::Printf(TEXT("Right     %+.2f mm"),1000*D[3*Point+58]),Gold);
   Label(354,38,TEXT("CHEST    /    3D"),Muted,1.05f);

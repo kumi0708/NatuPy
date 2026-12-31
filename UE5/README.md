@@ -18,3 +18,12 @@ NatuLab.uproject を開き、Entry マップで Play を押します。ゲーム
 追加の CSV モードでは PATH 上の python.exe（3.9以上）と親ディレクトリの src/natupy を使用します。外部依存はありません。任意のデータは Saved/input.csv に t,fx,fy,fz,wx,wy,wz,ax,ay,az,p のヘッダーと時刻が増加する2行以上を保存し、M で input を選びます。計算ごとに Saved/NatuPy/L.csv と R.csv を上書きします。単位は mm です。
 
 Blueprint では Get Player Controller → Get HUD → Cast To LabHUD → Displacements CM で現在フレームの変位を取得できます。順序は natupy.model.POINTS、座標は UE ローカルの前・右・上、単位は cm です。読み込み前は空配列です。
+
+
+## 生地と動作
+
+C キーで条件を変更します。bra はレースとリボン付きのサテン、sports は切り替えとステッチ入りのスポーツニット、bikini は花柄の水着、none はサポートなしの計算結果を表示するためのリブ地です。
+
+Web 版のクリップを更新した場合は、リポジトリのルートで python UE5/convert.py を実行します。標準動作では周期境界をまたいで三次補間し、衣装別のばね応答を5周期計算して最後の周期を使います。CSV は実際の時間間隔で初期状態から計算します。グラフは生地の遅れやしわを加える前の変位です。UE5 では Chaos Cloth による微小な変形も重ねます。
+
+M_Knit の模様は Weave.py が examples/viewer/chest.js のシェーダーを元に生成します。通常の再生には同梱の生成済みマテリアルを使います。
